@@ -43,7 +43,7 @@ if (!auth.user) {
           ELSE CONCAT(tu.first_name, ' ', tu.last_name)
         END AS teacher_name,
 
-        hd.gate_slot
+        hd.display_slot AS gate_slot
 
       FROM pickup_queue pq
 
@@ -59,9 +59,7 @@ if (!auth.user) {
       LEFT JOIN users tu
         ON tu.user_id = t.user_id
 
-      LEFT JOIN duty_schedule hd
-        ON hd.teacher_id = t.teacher_id
-        AND hd.duty_date = DATE(pq.arrival_time)
+      LEFT JOIN (SELECT d.*, gs.slot_number AS display_slot, g.gate_code AS display_gate, s.session_code FROM duty_schedule d JOIN gate_slots gs ON gs.slot_id=d.slot_id JOIN gates g ON g.gate_id=gs.gate_id JOIN duty_sessions s ON s.session_id=d.session_id) hd ON hd.duty_id = pq.handled_by_duty_id
 
       WHERE (
         pq.status IN ('ARRIVED', 'PREPARING', 'READY')

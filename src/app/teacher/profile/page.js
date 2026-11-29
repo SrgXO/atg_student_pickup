@@ -37,7 +37,7 @@ export default function TeacherProfilePage() {
 
         if (!cancelled) {
           setUser(data.user);
-          setDuty(data.duty);
+          setDuty(data.duties || []);
           setError("");
         }
       } catch (err) {
@@ -173,11 +173,11 @@ export default function TeacherProfilePage() {
                 </div>
 
                 <div className="rounded-2xl border border-gray-200 p-5">
-                  {duty ? (
-                    <div className="flex items-center justify-between">
+                  {duty?.length ? duty.map(duty => (
+                    <div key={duty.duty_id} className="flex items-center justify-between">
                       <div>
                         <p className="text-[10px] uppercase tracking-widest text-gray-400">
-                          Assigned Position
+                          {duty.session_code} · Assigned Position
                         </p>
 
                         <h4 className="mt-2 text-xl font-bold">
@@ -195,7 +195,7 @@ export default function TeacherProfilePage() {
                         Assigned
                       </span>
                     </div>
-                  ) : (
+                  )) : (
                     <p className="text-sm text-gray-400">
                       No gate duty assigned for today.
                     </p>

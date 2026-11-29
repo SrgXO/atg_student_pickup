@@ -60,8 +60,8 @@ export async function GET() {
 
         ht.first_name AS handler_first_name,
         ht.last_name AS handler_last_name,
-        hd.gate_slot AS handler_gate_slot,
-        hd.gate_code AS handler_gate_code,
+        hd.display_slot AS handler_gate_slot,
+        hd.display_gate AS handler_gate_code,
 
         hu.first_name AS handover_first_name,
         hu.last_name AS handover_last_name,
@@ -89,9 +89,7 @@ export async function GET() {
       LEFT JOIN users ht
         ON ht.user_id = handler.user_id
 
-      LEFT JOIN duty_schedule hd
-        ON hd.teacher_id = handler.teacher_id
-        AND hd.duty_date = DATE(pq.arrival_time)
+      LEFT JOIN (SELECT d.*, gs.slot_number AS display_slot, g.gate_code AS display_gate, s.session_code FROM duty_schedule d JOIN gate_slots gs ON gs.slot_id=d.slot_id JOIN gates g ON g.gate_id=gs.gate_id JOIN duty_sessions s ON s.session_id=d.session_id) hd ON hd.duty_id = pq.handled_by_duty_id
 
       LEFT JOIN pickup_logs pl
         ON pl.pickup_log_id = (

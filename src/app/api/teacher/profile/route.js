@@ -56,19 +56,18 @@ export async function GET() {
     const [duties] = await db.query(
       `
       SELECT
-        duty_id,
-        gate_slot,
-        gate_code,
+        duty_id, session_code,
+        display_slot AS gate_slot,
+        display_gate AS gate_code,
         duty_date,
         start_time,
         end_time
 
-      FROM duty_schedule
+      FROM (SELECT d.*, gs.slot_number AS display_slot, g.gate_code AS display_gate, s.session_code FROM duty_schedule d JOIN gate_slots gs ON gs.slot_id=d.slot_id JOIN gates g ON g.gate_id=gs.gate_id JOIN duty_sessions s ON s.session_id=d.session_id) duty
 
       WHERE teacher_id = ?
         AND duty_date = CURDATE()
-
-      LIMIT 1
+      ORDER BY start_time
       `,
       [user.teacher_id]
     );
@@ -82,7 +81,7 @@ export async function GET() {
           roles: auth.user.roles,
         },
 
-        duty: duties[0] ?? null,
+        duty: duties.find(d=>d.session_code === "PICKUP") ?? null, duties,
       },
       {
         headers: {

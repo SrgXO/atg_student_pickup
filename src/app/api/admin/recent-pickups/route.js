@@ -47,7 +47,7 @@ if (!auth.user) {
         pq.ready_time,
         pq.pickup_time,
 
-        ds.gate_slot
+        ds.display_slot AS gate_slot
 
       FROM pickup_queue pq
 
@@ -66,9 +66,7 @@ if (!auth.user) {
       LEFT JOIN users tu
         ON tu.user_id = t.user_id
 
-      LEFT JOIN duty_schedule ds
-        ON ds.teacher_id = t.teacher_id
-        AND ds.duty_date = DATE(pq.arrival_time)
+      LEFT JOIN (SELECT d.*, gs.slot_number AS display_slot, g.gate_code AS display_gate, s.session_code FROM duty_schedule d JOIN gate_slots gs ON gs.slot_id=d.slot_id JOIN gates g ON g.gate_id=gs.gate_id JOIN duty_sessions s ON s.session_id=d.session_id) ds ON ds.duty_id = pq.handled_by_duty_id
 
       WHERE pr.request_time >= CURDATE()
         AND pr.request_time < CURDATE() + INTERVAL 1 DAY

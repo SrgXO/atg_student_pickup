@@ -77,7 +77,7 @@ if (!auth.user) {
 const [studentRows] = await db.query(
   `
   SELECT
-    s.student_id,
+    s.student_id, s.school_student_id,
     s.first_name,
     s.last_name,
     c.classroom_name,
@@ -103,7 +103,7 @@ const [studentRows] = await db.query(
     ON pu.user_id = p.user_id
 
   GROUP BY
-    s.student_id,
+    s.student_id, s.school_student_id,
     s.first_name,
     s.last_name,
     c.classroom_name
@@ -129,7 +129,7 @@ const [studentRows] = await db.query(
       })),
 
       students: studentRows.map((row) => ({
-        student_id: row.student_id,
+        student_id: row.student_id, school_student_id: row.school_student_id,
         name: `${row.first_name} ${row.last_name}`,
         classroom_name: row.classroom_name,
         parent_names: row.parent_names || null,

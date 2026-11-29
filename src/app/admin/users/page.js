@@ -132,7 +132,7 @@ export default function UsersPage() {
         (student.classroom_name || "")
           .toLowerCase()
           .includes(query) ||
-        String(student.student_id).includes(query) ||
+        String(student.school_student_id || "").toLowerCase().includes(query) || String(student.student_id).includes(query) ||
         (student.parent_names || "").toLowerCase().includes(query)
 
       );
@@ -530,7 +530,7 @@ function closeImport() {
                       className="border-t border-gray-100"
                     >
                       <td className="px-6 py-5 text-gray-500">
-                        {student.student_id}
+                        {student.school_student_id || "Not assigned"} <button className="text-blue-700 underline" onClick={async()=>{const value=window.prompt("School student ID",student.school_student_id||"");if(value===null)return;try{const r=await fetch(`/api/admin/students/${student.student_id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({school_student_id:value})});const d=await r.json();if(!r.ok)throw new Error(d.message);await fetchRecords(true)}catch(e){setError(e.message)}}}>Edit</button>
                       </td>
 
                       <td className="px-6 py-5 font-semibold">
@@ -973,9 +973,9 @@ function closeImport() {
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-5">
     <div className="w-full max-w-xl rounded-xl bg-white p-6 shadow-xl space-y-4">
       <h2 className="text-lg font-bold">Bulk Import Students</h2>
-      <p className="text-xs text-gray-600">CSV columns: first_name,last_name,classroom_name,parent_email,relationship</p>
+      <p className="text-xs text-gray-600">CSV columns: school_student_id,first_name,last_name,classroom_name,parent_email,relationship</p>
       <p className="text-xs text-gray-600">Classroom must already exist. Parent email must belong to an active parent account. Up to 500 rows.</p>
-      <a className="text-sm text-blue-700 underline" href="/student-import-template.csv" download>Download CSV template</a>
+      <a className="text-sm text-blue-700 underline" href="data:text/csv;charset=utf-8,school_student_id%2Cfirst_name%2Clast_name%2Cclassroom_name%2Cparent_email%2Crelationship%0A" download="student-import-template.csv">Download CSV template</a>
       <form onSubmit={handleStudentImport} className="space-y-4">
         <input type="file" accept=".csv,text/csv" required onChange={e => setStudentImportFile(e.target.files?.[0] || null)} className="w-full text-sm" />
         {studentImportError && <p role="alert" className="text-sm text-red-600">{studentImportError}</p>}

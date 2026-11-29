@@ -41,7 +41,7 @@ if (!auth.user) {
         duty_id,
         teacher_id,
         duty_date,
-        gate_slot
+        slot_id AS gate_slot
       FROM duty_schedule
       WHERE duty_id = ?
       FOR UPDATE
@@ -69,16 +69,11 @@ if (!auth.user) {
       `
       SELECT pq.pickup_queue_id
       FROM pickup_queue pq
-      WHERE pq.handled_by_teacher_id = ?
-        AND pq.status IN ('PREPARING', 'READY')
-        AND pq.arrival_time >= DATE(?)
-        AND pq.arrival_time < DATE(?) + INTERVAL 1 DAY
+      WHERE pq.handled_by_duty_id = ?
       LIMIT 1
       `,
       [
-        duty.teacher_id,
-        duty.duty_date,
-        duty.duty_date,
+        dutyId,
       ]
     );
 
@@ -89,7 +84,7 @@ if (!auth.user) {
         {
           success: false,
           message:
-            "Cannot delete this assignment while the teacher has active pickups.",
+            "Cannot delete this assignment because it has pickup history.",
         },
         { status: 409 }
       );

@@ -28,8 +28,8 @@ if (!auth.user) {
       SELECT
         ds.duty_id,
         ds.duty_date,
-        ds.gate_slot,
-        ds.gate_code,
+        ds.display_slot AS gate_slot,
+        ds.display_gate AS gate_code, ds.session_code,
         ds.start_time,
         ds.end_time,
 
@@ -38,7 +38,7 @@ if (!auth.user) {
         CONCAT(u.first_name, ' ', u.last_name)
           AS teacher_name
 
-      FROM duty_schedule ds
+      FROM (SELECT d.*, gs.slot_number AS display_slot, g.gate_code AS display_gate, s.session_code FROM duty_schedule d JOIN gate_slots gs ON gs.slot_id=d.slot_id JOIN gates g ON g.gate_id=gs.gate_id JOIN duty_sessions s ON s.session_id=d.session_id) ds
 
       JOIN teachers t
         ON t.teacher_id = ds.teacher_id
@@ -50,7 +50,7 @@ if (!auth.user) {
       WHERE ds.duty_date = CURDATE()
         AND u.is_active = TRUE
 
-      ORDER BY ds.gate_slot ASC, teacher_name ASC
+      ORDER BY ds.display_slot ASC, teacher_name ASC
       `
     );
 
@@ -59,7 +59,7 @@ if (!auth.user) {
       total: rows.length,
       teachers: rows.map((row) => ({
         ...row,
-        gate_label: `Slot ${row.gate_slot} · Gate ${row.gate_code}`,
+        gate_label: ` ${row.session_code} · Slot ${row.gate_slot} · Gate ${row.gate_code}`,
       })),
     });
   } catch (error) {

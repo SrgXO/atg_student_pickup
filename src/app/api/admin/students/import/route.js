@@ -19,6 +19,8 @@ export async function POST(request) {
   for (const [index, row] of rows.entries()) {
     let conn;
     try {
+      const schoolId = String(row.school_student_id || "").trim();
+      if (!schoolId || schoolId.length > 50) throw new Error("School student ID is required (max 50 characters).");
       const first = String(row.first_name || "").trim();
       const last = String(row.last_name || "").trim();
       const classroom = String(row.classroom_name || "").trim();
@@ -33,7 +35,7 @@ export async function POST(request) {
       if (parents.length !== 1) throw new Error("Active parent account not found: " + parentEmail);
       const [existing] = await conn.query(`SELECT s.student_id FROM students s JOIN parent_students ps ON ps.student_id = s.student_id WHERE s.first_name = ? AND s.last_name = ? AND s.classroom_id = ? AND ps.parent_id = ? LIMIT 1`, [first, last, classes[0].classroom_id, parents[0].parent_id]);
       if (existing.length) throw new Error("Student already linked to this parent and classroom.");
-      const [created] = await conn.query("INSERT INTO students (first_name, last_name, classroom_id, is_active) VALUES (?, ?, ?, TRUE)", [first, last, classes[0].classroom_id]);
+      const [created] = await conn.query("INSERT INTO students (school_student_id, first_name, last_name, classroom_id, is_active) VALUES (?, ?, ?, ?, TRUE)", [schoolId, first, last, classes[0].classroom_id]);
       await conn.query("INSERT INTO parent_students (parent_id, student_id, relationship) VALUES (?, ?, ?)", [parents[0].parent_id, created.insertId, String(row.relationship || "Guardian").slice(0, 30)]);
       await conn.commit();
       results.push({ row: index + 2, success: true, student_id: created.insertId });
