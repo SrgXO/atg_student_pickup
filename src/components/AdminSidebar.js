@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import LogoutButton from "@/components/LogoutButton";
+
 
 export default function AdminSidebar() {
   const pathname = usePathname();
@@ -47,9 +47,7 @@ export default function AdminSidebar() {
           label="User Management"
           pathname={pathname}
         />
-        <LogoutButton className="w-full rounded-lg border border-gray-700 px-4 py-3 text-left text-sm text-gray-300 hover:bg-gray-900 hover:text-white">
-            Logout
-          </LogoutButton>
+        <NavLink href="/admin/settings" label="Settings" pathname={pathname} />
 
         
       </nav>
