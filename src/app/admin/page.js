@@ -177,7 +177,7 @@ const fetchDutyTeachers = useCallback(async () => {
           </p>
 
           <p className="text-xs text-gray-400">
-            ATG School
+            **Insert School Name Here**
           </p>
         </div>
       </header>
@@ -385,7 +385,7 @@ const fetchDutyTeachers = useCallback(async () => {
               </h2>
 
               <p className="mt-1 text-xs text-gray-400">
-                Current dismissal assignments
+                Current duty assignments
               </p>
 
               
