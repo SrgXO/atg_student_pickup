@@ -530,7 +530,7 @@ function closeImport() {
                       className="border-t border-gray-100"
                     >
                       <td className="px-6 py-5 text-gray-500">
-                        {student.school_student_id || "Not assigned"} <button className="text-blue-700 underline" onClick={async()=>{const value=window.prompt("School student ID",student.school_student_id||"");if(value===null)return;try{const r=await fetch(`/api/admin/students/${student.student_id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({school_student_id:value})});const d=await r.json();if(!r.ok)throw new Error(d.message);await fetchRecords(true)}catch(e){setError(e.message)}}}>Edit</button>
+                        {student.school_student_id || "Not assigned"}
                       </td>
 
                       <td className="px-6 py-5 font-semibold">
